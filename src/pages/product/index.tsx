@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Product } from '../../../utils/product';
 import { useRouter } from 'next/router';
+import ProductListSkeleton from '@/components/skeleton/productlistskeleton';
 
 
 const Index = () => {
@@ -68,7 +69,7 @@ const Index = () => {
         ))}
       </div>
       {loading ? (
-        <p>Loading...</p>
+      <ProductListSkeleton/>
       ) : (
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredProducts(filter).map((product) => (

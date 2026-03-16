@@ -2,6 +2,7 @@ import React, { use, useContext, useEffect, useState } from "react";
 import { CartItem, Product } from "../../utils/product";
 import { CartContext } from "@/context/cartcontext";
 import { useRouter } from "next/router";
+import ProductListSkeleton from "./skeleton/productlistskeleton";
 
 const Filter = () => {
   const [checked, setChecked] = useState<boolean>(false);
@@ -49,7 +50,7 @@ const Filter = () => {
   };
 
   useEffect(() => {
-    console.log(cart ,"cart item");
+    console.log(cart, "cart item");
   }, [cart]);
   return (
     <div className="md:w-8xl mx-auto w-[95%] flex flex-col items-center justify-center  py-12  md:py-20 gap-6">
@@ -63,36 +64,47 @@ const Filter = () => {
               }}
               className="md:h-4 md:w-4  h-2 w-2 border-2 border-pink-500 rounded-full flex items-center justify-center"
             >
-
-                <div className="md:h-2 md:w-2 h-1 w-1 bg-pink-500 rounded-full"></div>
-
+              <div className="md:h-2 md:w-2 h-1 w-1 bg-pink-500 rounded-full"></div>
             </div>
-            <p className=" md:text-lg text-xs w-full font-semibold">{category}</p>
+            <p className=" md:text-lg text-xs w-full font-semibold">
+              {category}
+            </p>
           </div>
         ))}
       </div>
       {loading ? (
-        <p>Loading...</p>
+        <ProductListSkeleton />
       ) : (
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts(filter).map((product) => (
-            <div
-              key={product.id}
-              className="border p-4 rounded-lg text-center items-center justify-center flex flex-col"
-            >
-              <img
-                src={product.image}
-                alt={product.title}
-                className="h-40 w-full object-contain mb-4"
-              />
-              <h2 className="text-lg font-semibold mb-2">{product.title}</h2>
-              <p className="text-gray-600 mb-2">${product.price}</p>
-              <p className="text-sm text-gray-500">{product.category}</p>
-              <button onClick={() => router.push(`/product/${product.id}`)} className="mt-2 bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition-colors">
-                View Product
-              </button>
+          {filteredProducts.length > 0 ? (
+            <div className="flex items-center justify-center w-full h-full bg-red-600 ">
+              <h1 className="text-lg font-semibold text-center">
+                No Products To Display
+              </h1>
             </div>
-          ))}
+          ) : (
+            filteredProducts(filter).map((product) => (
+              <div
+                key={product.id}
+                className="border p-4 rounded-lg text-center items-center justify-center flex flex-col"
+              >
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  className="h-40 w-full object-contain mb-4"
+                />
+                <h2 className="text-lg font-semibold mb-2">{product.title}</h2>
+                <p className="text-gray-600 mb-2">${product.price}</p>
+                <p className="text-sm text-gray-500">{product.category}</p>
+                <button
+                  onClick={() => router.push(`/product/${product.id}`)}
+                  className="mt-2 bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition-colors"
+                >
+                  View Product
+                </button>
+              </div>
+            ))
+          )}
         </div>
       )}
     </div>

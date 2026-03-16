@@ -3,16 +3,24 @@ import React, { useEffect, useState } from "react";
 import CheckoutModal from "./checkoutdrawer";
 import Script from "next/script";
 import { useRouter } from "next/router";
+import CartSkeleton from "./skeleton/cartskeleton";
+
 const Modal = ({ isOpen, onClose }: any) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [loading, setLaoding] = useState<boolean>(true);
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const context = React.useContext(CartContext);
   const { cart } = context!;
   const router = useRouter();
-  // useEffect(() => { console.log(name, email, address, phone)}, [cart])
+
+  useEffect(() => {
+    setTimeout(() => {
+      (setLaoding(false), 1500);
+    });
+  }, []);
 
   const handleCheckout = () => {
     setOpen(true);
@@ -210,6 +218,8 @@ const Modal = ({ isOpen, onClose }: any) => {
 
             {/* Footer */}
           </>
+        ) : loading ? (
+          <CartSkeleton />
         ) : (
           <>
             {/* Header */}
