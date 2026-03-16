@@ -16,7 +16,7 @@ const Products = () => {
   useEffect(() => {
     if (id) {
       const fetchProducts = async () => {
-        setLoading(true);
+        // setLoading(true);
         try {
           const res = await fetch(`https://fakestoreapi.com/products/${id}`);
           const data = await res.json();

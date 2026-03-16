@@ -76,7 +76,7 @@ const Filter = () => {
         <ProductListSkeleton />
       ) : (
         <div className="w-full grid grid-cols-1  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts.length > 0 ? (
+          {filteredProducts.length < 0 ? (
 
               <h1 className="text-lg font-semibold text-center">
                 No Products To Display
