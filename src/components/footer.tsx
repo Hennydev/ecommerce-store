@@ -1,6 +1,6 @@
 const Footer = () => {
   return (
-    <footer className="bg-[#1E1E1E] text-white">
+    <footer id="contact" className="bg-[#1E1E1E] text-white">
       <div className="md:w-8xl mx-auto w-[95%] mx-auto md:px-4 py-12">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 text-center md:text-left">

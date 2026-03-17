@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import React, { use, useContext, useEffect, useState } from "react";
-import { Product } from "../../../utils/product";
+import { CartItem, Product } from "../../../utils/product";
 import { CartContext } from "@/context/cartcontext";
 import Link from "next/link";
 import SingleProductSkeleton from "@/components/skeleton/singleproductskelton";
@@ -8,7 +8,7 @@ import SingleProductSkeleton from "@/components/skeleton/singleproductskelton";
 const Products = () => {
   const router = useRouter();
   const { id } = router.query;
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<CartItem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const context = useContext(CartContext);
   const { addToCart } = context!;
@@ -16,7 +16,7 @@ const Products = () => {
   useEffect(() => {
     if (id) {
       const fetchProducts = async () => {
-        // setLoading(true);
+        setLoading(true);
         try {
           const res = await fetch(`https://fakestoreapi.com/products/${id}`);
           const data = await res.json();
@@ -29,8 +29,8 @@ const Products = () => {
       };
       fetchProducts();
     }
-    console.log(id, product, "id");
-  }, [id, product]);
+  }, [id]);
+  
   useEffect(() => {
     setTimeout(() => {
       (setLoading(false), 1500);
@@ -47,7 +47,7 @@ const Products = () => {
           <Link href={`/product/${id}`}>Product Details</Link>
         </div>
       </div>
-      {loading ? (
+      {loading || id === null ? (
         <SingleProductSkeleton />
       ) : (
         <div className="w-full px-16 h-64  flex  items-center justify-center">

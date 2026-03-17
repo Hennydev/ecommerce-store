@@ -30,7 +30,7 @@ const Nav = () => {
           <Link href="/offers" className="inline-block">
             Offers
           </Link>
-          <Link href="/contact" className="inline-block">
+          <Link href="#contact" className="inline-block">
             Contact Us
           </Link>
         </div>

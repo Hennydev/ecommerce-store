@@ -18,6 +18,8 @@ export type CartItem = Product & {
 export type CartContextType = {
   cart: CartItem[];
   addToCart: (item: CartItem) => void;
+  incrementQty: (id:number)=>void;
+  decrementQty: (id:number)=>void;
 
 }
 declare global {

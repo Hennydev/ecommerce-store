@@ -1,19 +1,21 @@
 import { CartContext } from "@/context/cartcontext";
-import React, { useEffect, useState } from "react";
+import React, { SubmitEvent, useEffect, useState } from "react";
 import CheckoutModal from "./checkoutdrawer";
 import Script from "next/script";
 import { useRouter } from "next/router";
 import CartSkeleton from "./skeleton/cartskeleton";
 
+
 const Modal = ({ isOpen, onClose }: any) => {
   const [open, setOpen] = useState(false);
+
   const [name, setName] = useState("");
   const [loading, setLaoding] = useState<boolean>(true);
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const context = React.useContext(CartContext);
-  const { cart } = context!;
+  const { cart , decrementQty, incrementQty} = context!;
   const router = useRouter();
 
   useEffect(() => {
@@ -22,46 +24,56 @@ const Modal = ({ isOpen, onClose }: any) => {
     });
   }, []);
 
+
+
   const handleCheckout = () => {
     setOpen(true);
   };
-  const proceedToPayment = () => {
-    if (!name || !email || !address || !phone) {
-      alert("Please fill in all the shipping details before payment.");
-      return;
-    }
-    if (!window.PaystackPop) {
-      alert("Payment gateway not loaded. Please try again later.");
-      return;
-    }
-    const handler = window.PaystackPop.setup({
-      key: "pk_test_7d44888e98f5c9d72c62ba60f3875c16dbf655a6", // Replace with your Paystack public key
-      email: email,
-      amount:
-        cart.reduce(
-          (sum: number, item: any) => sum + item.price * item.quantity,
-          0,
-        ) * 100, // Amount in kobo
-      currency: "NGN",
-      callback: function (response: any) {
-        alert("Payment successful! Reference: " + response.reference);
+const proceedToPayment = (e:SubmitEvent) => {
+  e.preventDefault()
+    const form = e.target as HTMLFormElement;
+  if (!name || !email || !address || !phone) {
+    alert("Please fill in all the shipping details before payment.");
+    return;
+  }
 
-        localStorage.removeItem("cart");
-        window.location.reload();
-        window.location.href = "/success";
+  if (!window.PaystackPop) {
+    alert("Payment gateway not loaded. Please refresh.");
+    return;
+  }
 
-        // Clear cart or perform any post-payment actions here
-      },
-      onClose: function () {
-        alert("Payment window closed.");
-      },
-    });
-    handler.openIframe();
-    // Implement payment logic here
-    console.log(name, email, address, phone);
-    alert("Proceeding to payment...");
-    setOpen(false);
-  };
+  const total = cart.reduce(
+    (sum: number, item: any) => sum + item.price * item.quantity,
+    0,
+  );
+ const amountInKobo =Math.floor(total *100)
+
+  const handler = window.PaystackPop.setup({
+    key: "pk_test_7d44888e98f5c9d72c62ba60f3875c16dbf655a6",
+    email: email,
+    amount: amountInKobo,
+    currency: "NGN",
+    form:form,
+
+    callback: function (response: any) {
+      alert("Payment successful! Ref: " + response.reference);
+
+      localStorage.removeItem("cart");
+
+      window.location.href = "/success";
+      console.log("Key:", "pk_test_7d44888e98f5c9d72c62ba60f3875c16dbf655a6");
+    },
+
+    onClose: function () {
+      alert("Payment window closed.");
+    },
+  });
+
+  handler.openIframe();
+
+  setOpen(false);
+};
+
 
   //   const buildWhatsAppMessage = (cart: any[]) => {
   //     if (cart.length === 0) return "Hi, I would like to place an order.";
@@ -95,14 +107,13 @@ const Modal = ({ isOpen, onClose }: any) => {
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300
+        className={`fixed inset-0 bg-black/80 backdrop-blur-sm z-40 transition-opacity duration-300
         ${isOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
       />
       {/* Load Paystack script */}
-      <Script
-        src="https://js.paystack.co/v1/inline.js"
-        strategy="beforeInteractive"
-      />
+
+      <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />
+
       {/* Drawer */}
       <div
         className={`fixed top-0 right-0 h-full w-[90%] max-w-md bg-white flex flex-col min-h-screen z-50 shadow-2xl
@@ -139,7 +150,10 @@ const Modal = ({ isOpen, onClose }: any) => {
               <p className="text-gray-500 text-center mt-10">
                 Enter your shipping details
               </p>
-              <form className="w-full flex flex-col gap-4 mt-4">
+              <form
+                onSubmit={proceedToPayment}
+                className="w-full flex flex-col gap-4 mt-4"
+              >
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -189,6 +203,20 @@ const Modal = ({ isOpen, onClose }: any) => {
                     <p className="text-sm text-gray-500">
                       ₦{item.price * item.quantity}
                     </p>
+                    {/* <div className="flex items-center justify-end ">
+                      <button
+                        onClick={() => incrementQty(item.id)}
+                        className="font-semibold text-2xl"
+                      >
+                        +
+                      </button>
+                      <button
+                        onClick={() => decrementQty(item.id)}
+                        className="font-semibold text-2xl"
+                      >
+                        -
+                      </button>
+                    </div> */}
                   </div>
                 ))}
                 {cart.length > 0 && (
@@ -200,7 +228,7 @@ const Modal = ({ isOpen, onClose }: any) => {
                       Total: ₦
                       {cart.reduce(
                         (sum: number, item: any) =>
-                          sum + item.price * item.quantity,
+                          Math.floor(sum + item.price * item.quantity),
                         0,
                       )}
                     </p>
@@ -208,7 +236,7 @@ const Modal = ({ isOpen, onClose }: any) => {
                 )}
                 <button
                   type="submit"
-                  onClick={proceedToPayment}
+                  // onClick={proceedToPayment}
                   className="w-[90%] mx-auto bg-black  mb-4 text-white py-3 rounded-xl hover:bg-gray-800 transition"
                 >
                   Pay Now
@@ -255,16 +283,32 @@ const Modal = ({ isOpen, onClose }: any) => {
                         className="w-16 h-16 object-contain"
                       />
 
-                      <div>
+                      <div className="">
                         <p className="font-medium">{item.title}</p>
-                        <p className="text-sm text-gray-500">
-                          Qty: {item.quantity}
-                        </p>
+                        <div className="flex items-center space-x-4">
+                          <p className="text-sm text-gray-500">
+                            Qty: {item.quantity}
+                          </p>
+                          <div className="flex items-center space-x-4 justify-end bg-white/40 rounded-2xl   ">
+                            <button
+                              onClick={() => incrementQty(item.id)}
+                              className=" text-gray-500 text-lg"
+                            >
+                              +
+                            </button>
+                            <button
+                              onClick={() => decrementQty(item.id)}
+                              className="text-lg text-gray-500"
+                            >
+                              -
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
                     <p className="font-semibold">
-                      ₦{item.price * item.quantity}
+                      ₦{Math.floor(item.price * item.quantity)}
                     </p>
                   </div>
                 ))
@@ -278,7 +322,7 @@ const Modal = ({ isOpen, onClose }: any) => {
                     Total: ₦
                     {cart.reduce(
                       (sum: number, item: any) =>
-                        sum + item.price * item.quantity,
+                        Math.floor(sum + item.price * item.quantity),
                       0,
                     )}
                   </p>

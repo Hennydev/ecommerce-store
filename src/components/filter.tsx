@@ -56,17 +56,22 @@ const Filter = () => {
     <div className="md:w-8xl mx-auto w-[95%] flex flex-col items-center justify-center  py-12  md:py-20 gap-6">
       <p className="md:text-3xl text-lg font-semibold">Latest Products</p>
       <div className="flex items-center justify-center md:w-full w-[95%] md:overflow-x-hidden overflow-x-scroll  gap-6">
-        {categories.map((category) => (
-          <div className="flex items-center gap-2 cursor-pointer">
-            <div
+        {categories.map((category, index) => (
+          <div key={index}
+            onClick={() => {
+              handleFilter(category);
+            }}
+            className="flex items-center gap-2 cursor-pointer"
+          >
+            <div className="md:h-4 md:w-4  h-2 w-2 border-2 border-pink-500 rounded-full flex items-center justify-center">
+              <div className="md:h-2 md:w-2 h-1 w-1 bg-pink-500 rounded-full"></div>
+            </div>
+            <p
               onClick={() => {
                 handleFilter(category);
               }}
-              className="md:h-4 md:w-4  h-2 w-2 border-2 border-pink-500 rounded-full flex items-center justify-center"
+              className=" md:text-lg text-xs w-full font-semibold"
             >
-              <div className="md:h-2 md:w-2 h-1 w-1 bg-pink-500 rounded-full"></div>
-            </div>
-            <p className=" md:text-lg text-xs w-full font-semibold">
               {category}
             </p>
           </div>
@@ -77,11 +82,9 @@ const Filter = () => {
       ) : (
         <div className="w-full grid grid-cols-1  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredProducts.length < 0 ? (
-
-              <h1 className="text-lg font-semibold text-center">
-                No Products To Display
-              </h1>
-
+            <h1 className="text-lg font-semibold text-center">
+              No Products To Display
+            </h1>
           ) : (
             filteredProducts(filter).map((product) => (
               <div
